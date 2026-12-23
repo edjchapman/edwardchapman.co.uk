@@ -32,10 +32,18 @@ function titleSize(title: string): number {
   return 48;
 }
 
-export async function renderOgCard(
+/** Canvas geometry, shared with tests/unit/og-card.test.ts. */
+export const OG_CARD = {
+  width: 1200,
+  height: 630,
+  paddingX: 80,
+  paddingY: 72,
+} as const;
+
+export async function renderOgCardSvg(
   title: string,
   kicker: string,
-): Promise<Uint8Array> {
+): Promise<string> {
   // Mirrors the live page's split: display serif for the title and site
   // name (ADR-0021 — the same family the site loads), sans for supporting
   // text.
@@ -55,7 +63,10 @@ export async function renderOgCard(
         justifyContent: "space-between",
         width: "100%",
         height: "100%",
-        padding: "72px 80px",
+        // Without it satori 0.67 (unlike 0.33) sizes the content box to
+        // 100% and adds the padding on top, pushing the footer off the canvas.
+        boxSizing: "border-box",
+        padding: `${OG_CARD.paddingY}px ${OG_CARD.paddingX}px`,
         backgroundColor: TOKENS.paper,
         color: TOKENS.ink,
         fontFamily: "Inter",
@@ -141,16 +152,22 @@ export async function renderOgCard(
     },
   };
 
-  const svg = await satori(card as unknown as Parameters<typeof satori>[0], {
-    width: 1200,
-    height: 630,
+  return satori(card as unknown as Parameters<typeof satori>[0], {
+    width: OG_CARD.width,
+    height: OG_CARD.height,
     fonts: [
       { name: "Inter", data: sans, weight: 400, style: "normal" },
       { name: "Source Serif 4", data: serif, weight: 600, style: "normal" },
     ],
   });
+}
 
-  return new Resvg(svg, { fitTo: { mode: "width", value: 1200 } })
+export async function renderOgCard(
+  title: string,
+  kicker: string,
+): Promise<Uint8Array> {
+  const svg = await renderOgCardSvg(title, kicker);
+  return new Resvg(svg, { fitTo: { mode: "width", value: OG_CARD.width } })
     .render()
     .asPng();
 }
