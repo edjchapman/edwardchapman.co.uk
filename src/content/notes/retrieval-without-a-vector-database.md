@@ -39,7 +39,8 @@ At request time the retriever:
    frequency, term-frequency saturation, length normalisation, and a boost for
    title, tag, and document-ID matches. The underlying BM25 model is described
    in the
-   [Stanford Introduction to Information Retrieval](https://nlp.stanford.edu/IR-book/html/htmledition/okapi-bm25-a-non-binary-model-1.html).
+   [Stanford Introduction to Information Retrieval](https://web.archive.org/web/20261001194548/https://nlp.stanford.edu/IR-book/html/htmledition/okapi-bm25-a-non-binary-model-1.html)
+   (archived copy).
 4. **Limits sections per document** so one long page cannot occupy every
    context position when a question needs evidence from several sources.
 
