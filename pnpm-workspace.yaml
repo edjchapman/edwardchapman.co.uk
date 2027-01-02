@@ -14,9 +14,16 @@ minimumReleaseAge: 1440
 # Security overrides for transitive deps. Selectors pin only the vulnerable
 # range. Drop an entry once removing it leaves pnpm-lock.yaml unchanged.
 overrides:
-  # sharp: dev-only via miniflare/wrangler (local dev server emulation); the
-  # production Worker bundle never includes it, and this repo feeds it no
-  # untrusted images. Dependabot alert 7 (libvips CVE-2026-33327/33328/
-  # 35590/35591), then GHSA-wq5f-xc86-pv6w. Still needed: the miniflare alpha
-  # pinned by @cloudflare/vite-plugin (via @astrojs/cloudflare) asks for 0.35.4.
-  sharp@<0.35.5: "^0.35.5"
+  # ws: dev-only, the local dev server's WebSocket layer. miniflare and
+  # @cloudflare/vite-plugin pin 8.23.1 exactly; the fixes are patch releases
+  # in the same minor (GHSA-25qv-j4h4-x525, GHSA-8862-65x6-997w,
+  # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr).
+  ws@<8.23.4: "^8.23.4"
+  # css-select / css-what: build-time only, via astro → svgo 4.1.0 (the latest
+  # svgo), which still asks for css-select ^6 and css-what ^7. css-select 7 is
+  # the line built on the patched css-what 8.1 and domutils 4.1+ (css-what
+  # GHSA-2xp8-p559-r942 and two more; domutils GHSA-42h4-gpjh-8xhf and five
+  # more). Cross-major: svgo's selector plugins were compared output for output
+  # before and after.
+  css-select@<7: "^7.0.0"
+  css-what@<8.1.0: "^8.1.0"
