@@ -57,7 +57,7 @@ enforced by PostgreSQL rather than by an earlier read that could become stale
 under concurrency.
 
 Failure handling follows the categories in the public
-[worker implementation](https://github.com/edjchapman/Foreman/blob/main/jobs/tasks.py):
+[worker implementation](https://github.com/edjchapman/Foreman/blob/main/src/jobs/tasks.py):
 permanent ingest errors move directly to `FAILED`; transient errors retry with
 capped full-jitter backoff and move to the redrivable `DEAD_LETTER` state only
 after the attempt limit is reached. Retry state is stored in PostgreSQL so it
