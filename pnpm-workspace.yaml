@@ -11,29 +11,12 @@ allowBuilds:
 # review (threat-model.md — Dependency / supply chain).
 minimumReleaseAge: 1440
 
-# Security overrides for dev-only transitive deps reached solely via @lhci/cli
-# (Lighthouse CI); never in the production Worker bundle. Selectors pin only the
-# vulnerable ranges. GHSA-ph9p-34f9-6g65 + GHSA-52f5-9888-hmc6 (tmp),
-# GHSA-w5hq-g745-h8pq (uuid).
+# Security overrides for transitive deps. Selectors pin only the vulnerable
+# range. Drop an entry once removing it leaves pnpm-lock.yaml unchanged.
 overrides:
-  tmp@<0.2.6: ">=0.2.6"
-  uuid@<11.1.1: ">=11.1.1"
   # sharp: dev-only via miniflare/wrangler (local dev server emulation); the
   # production Worker bundle never includes it, and this repo feeds it no
   # untrusted images. Dependabot alert 7 (libvips CVE-2026-33327/33328/
-  # 35590/35591), then GHSA-wq5f-xc86-pv6w; miniflare's own range lags the
-  # patched release.
+  # 35590/35591), then GHSA-wq5f-xc86-pv6w. Still needed: the miniflare alpha
+  # pinned by @cloudflare/vite-plugin (via @astrojs/cloudflare) asks for 0.35.4.
   sharp@<0.35.5: "^0.35.5"
-  # Build-time only, via satori (OG image generation) and vite's postcss; never
-  # in the Worker bundle. Caret targets stay inside the minor the parent already
-  # resolves. GHSA-px8p-9vwx-vf98 (fflate), GHSA-68fv-2mgg-jv7q (source-map-js).
-  fflate@>=0.7.0 <0.7.5: "^0.7.5"
-  source-map-js@>=1.0.0 <1.2.2: "^1.2.2"
-  # Dev-only via @lhci/cli → lighthouse → puppeteer-core@24. @puppeteer/browsers
-  # 3.x drops extract-zip (GHSA-jmr9-qjv8-65gv, GHSA-7pqw-9j4j-h8q3; no patched
-  # release) entirely. Cross-major, proven by `make check-perf`.
-  "@puppeteer/browsers@<3": "^3.1.0"
-  # Deliberately not overridden (all dev-only via @lhci/cli):
-  # sprintf-js (GHSA-hp3w-g68c-fv3c) has no patched release; basic-ftp (GHSA-c475-qrg2-
-  # pj4r) is fixed only in 6.x while every get-uri release pins ^5, and the FTP
-  # path is reached only through a PAC proxy that Lighthouse CI never configures.
