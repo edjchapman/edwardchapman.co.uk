@@ -7,6 +7,18 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+        # 0.x packages: a minor bump may be breaking, so each gets its own PR
+        # instead of riding in the group (satori 0.33 → 0.67 broke the OG
+        # cards inside a grouped PR). Groups cannot select by version, so the
+        # names are listed; tests/unit/dependabot-config.test.ts fails when
+        # this list and package.json disagree.
+        exclude-patterns:
+          - "@anthropic-ai/sdk"
+          - "@astrojs/check"
+          - "@astrojs/markdown-satteri"
+          - "@lhci/cli"
+          - "prettier-plugin-astro"
+          - "satori"
     ignore:
       # TypeScript 7 (native compiler) breaks typescript-eslint; revisit when
       # typescript-eslint declares TS7 support.
